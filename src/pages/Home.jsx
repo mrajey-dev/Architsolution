@@ -1,4 +1,5 @@
 import { Hero } from '../components/Hero';
+import { MediaFeedStrip } from '../components/MediaFeedStrip';
 import { About } from '../components/About';
 import { VisionMission } from '../components/VisionMission';
 import { Services } from '../components/Services';
@@ -17,6 +18,7 @@ export const Home = () => {
     <div style={{ minHeight: '100vh', background: 'var(--bg-primary)', overflowX: 'hidden' }}>
       <main>
         <Hero />
+        <MediaFeedStrip />
         <About />
         <VisionMission />
         <Services />

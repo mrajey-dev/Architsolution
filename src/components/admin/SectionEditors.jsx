@@ -52,6 +52,18 @@ const SECTION_SCHEMA = [
     ]
   },
   {
+    key: 'media_posts_header',
+    label: 'Posts & Video Feed Header',
+    fields: [
+      { name: 'enabled', label: 'Show Posts & Video Scrolling Section Above Business Growth', type: 'boolean' },
+      { name: 'auto_scroll', label: 'Enable Smooth Auto-Scrolling', type: 'boolean' },
+      { name: 'tag', label: 'Section Tag', type: 'text' },
+      { name: 'title_prefix', label: 'Title Prefix', type: 'text' },
+      { name: 'title_highlight', label: 'Title Highlight', type: 'text' },
+      { name: 'subtitle', label: 'Subtitle', type: 'textarea' }
+    ]
+  },
+  {
     key: 'about',
     label: 'About & Business Analytics',
     fields: [

@@ -207,6 +207,14 @@ const DEFAULT_SECTIONS = {
     featured_video_description:
       'A closer look at how our software streamlines operations and accelerates business growth.',
     featured_poster_url: '/laptop-3d.jpg'
+  },
+  media_posts_header: {
+    enabled: true,
+    auto_scroll: true,
+    tag: 'Latest Highlights & Reels',
+    title_prefix: 'Featured Posts &',
+    title_highlight: 'Product Reels',
+    subtitle: 'Explore our latest software launches, UI showcases, and live system walkthroughs.'
   }
 };
 
@@ -378,6 +386,41 @@ const DEFAULT_PROJECTS = [
   }
 ];
 
+const DEFAULT_MEDIA_POSTS = [
+  {
+    id: 1,
+    title: 'Next-Gen ERP & Analytics Workspace',
+    description: 'Unified dashboards, live KPIs, and automated workflows built for scaling enterprises.',
+    media_type: 'image',
+    media_url: '/laptop-3d.jpg',
+    badge: 'Featured Build'
+  },
+  {
+    id: 2,
+    title: 'Enterprise ERP & CRM Architecture',
+    description: 'Modular multi-tenant systems connecting sales, billing, inventory, and workforce portals.',
+    media_type: 'image',
+    media_url: '/tech-erp-crm-bg.jpg',
+    badge: 'System Architecture'
+  },
+  {
+    id: 3,
+    title: 'Real-Time Fintech Data Pipelines',
+    description: 'Sub-second transaction intelligence and interactive executive reporting.',
+    media_type: 'image',
+    media_url: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80',
+    badge: 'Fintech UI'
+  },
+  {
+    id: 4,
+    title: 'High-Converting E-Commerce Platforms',
+    description: 'Headless React & Next.js storefronts engineered for speed and global checkout.',
+    media_type: 'image',
+    media_url: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80',
+    badge: 'E-Commerce'
+  }
+];
+
 const DEFAULT_STATE = {
   sections: DEFAULT_SECTIONS,
   services: DEFAULT_SERVICES,
@@ -393,7 +436,8 @@ const DEFAULT_STATE = {
     full_desc: s.fullDesc,
     tech_stack: s.techStack,
     ideal_for: s.idealFor
-  }))
+  })),
+  mediaPosts: DEFAULT_MEDIA_POSTS
 };
 
 const SiteContentContext = createContext({
@@ -437,7 +481,9 @@ export const SiteContentProvider = ({ children }) => {
       ecommerceSystems:
         Array.isArray(data.ecommerceSystems) && data.ecommerceSystems.length > 0
           ? data.ecommerceSystems
-          : DEFAULT_STATE.ecommerceSystems
+          : DEFAULT_STATE.ecommerceSystems,
+      mediaPosts:
+        Array.isArray(data.mediaPosts) ? data.mediaPosts : DEFAULT_STATE.mediaPosts
     });
     setIsDynamic(true);
   };

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\BusinessLead;
 use App\Models\CmsEcommerceSystem;
+use App\Models\CmsMediaPost;
 use App\Models\CmsProcessStep;
 use App\Models\CmsProject;
 use App\Models\CmsService;
@@ -39,6 +40,7 @@ class SiteContentController extends Controller
                 'projects' => CmsProject::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),
                 'stats' => CmsStat::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),
                 'ecommerceSystems' => CmsEcommerceSystem::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),
+                'mediaPosts' => CmsMediaPost::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),
             ],
         ]);
     }
@@ -60,6 +62,7 @@ class SiteContentController extends Controller
                     'services' => CmsService::count(),
                     'projects' => CmsProject::count(),
                     'ecommerce_systems' => CmsEcommerceSystem::count(),
+                    'media_posts' => CmsMediaPost::count(),
                     'media_assets' => MediaAsset::count(),
                 ],
                 'recent_inquiries' => ContactInquiry::latest()->take(5)->get(),

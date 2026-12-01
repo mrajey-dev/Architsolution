@@ -5,7 +5,6 @@ import { AdminPage } from './pages/AdminPage';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CustomCursor } from './components/CustomCursor';
-import { BusinessLeadModal } from './components/BusinessLeadModal';
 import { SiteContentProvider } from './context/SiteContentContext';
 
 import './styles/global.css';
@@ -27,7 +26,6 @@ const AppShell = () => {
     <>
       <CustomCursor />
       <Navbar />
-      <BusinessLeadModal />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/ecommerce" element={<EcommercePage />} />

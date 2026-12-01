@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\CmsEcommerceSystem;
+use App\Models\CmsMediaPost;
 use App\Models\CmsProcessStep;
 use App\Models\CmsProject;
 use App\Models\CmsService;
@@ -270,6 +271,17 @@ class SiteContentSeeder extends Seeder
                     'featured_video_title' => 'Arch IT Platform Demo Reel',
                     'featured_video_description' => 'A closer look at how our software streamlines operations and accelerates business growth.',
                     'featured_poster_url' => '/laptop-3d.jpg',
+                ],
+            ],
+            'media_posts_header' => [
+                'title' => 'Posts & Video Feed Section',
+                'content' => [
+                    'enabled' => true,
+                    'auto_scroll' => true,
+                    'tag' => 'Latest Highlights & Reels',
+                    'title_prefix' => 'Featured Posts &',
+                    'title_highlight' => 'Product Reels',
+                    'subtitle' => 'Explore our latest software launches, UI showcases, and live system walkthroughs.',
                 ],
             ],
         ];
@@ -701,6 +713,47 @@ class SiteContentSeeder extends Seeder
             ];
             foreach ($defaults as $asset) {
                 MediaAsset::create($asset);
+            }
+        }
+
+        // 11. Default Scrolling Media Feed Posts
+        if (CmsMediaPost::count() === 0) {
+            $posts = [
+                [
+                    'title' => 'Next-Gen ERP & Analytics Workspace',
+                    'description' => 'Unified dashboards, live KPIs, and automated workflows built for scaling enterprises.',
+                    'media_type' => 'image',
+                    'media_url' => '/laptop-3d.jpg',
+                    'badge' => 'Featured Build',
+                    'sort_order' => 1,
+                ],
+                [
+                    'title' => 'Enterprise ERP & CRM Architecture',
+                    'description' => 'Modular multi-tenant systems connecting sales, billing, inventory, and workforce portals.',
+                    'media_type' => 'image',
+                    'media_url' => '/tech-erp-crm-bg.jpg',
+                    'badge' => 'System Architecture',
+                    'sort_order' => 2,
+                ],
+                [
+                    'title' => 'Real-Time Fintech Data Pipelines',
+                    'description' => 'Sub-second transaction intelligence and interactive executive reporting.',
+                    'media_type' => 'image',
+                    'media_url' => 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80',
+                    'badge' => 'Fintech UI',
+                    'sort_order' => 3,
+                ],
+                [
+                    'title' => 'High-Converting E-Commerce Platforms',
+                    'description' => 'Headless React & Next.js storefronts engineered for speed and global checkout.',
+                    'media_type' => 'image',
+                    'media_url' => 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80',
+                    'badge' => 'E-Commerce',
+                    'sort_order' => 4,
+                ],
+            ];
+            foreach ($posts as $post) {
+                CmsMediaPost::create($post);
             }
         }
 

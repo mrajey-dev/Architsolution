@@ -257,6 +257,37 @@ const RESOURCE_CONFIGS = {
       { name: 'avatar', label: 'Author Avatar Image', type: 'image' },
       { name: 'verified', label: 'Verified Review Badge', type: 'boolean' }
     ]
+  },
+  'media-posts': {
+    title: 'Posts & Video Feed (Above Business Growth)',
+    columns: [
+      { key: 'title', label: 'Title' },
+      { key: 'media_type', label: 'Type' },
+      { key: 'badge', label: 'Badge' },
+      { key: 'is_active', label: 'Active', type: 'bool' }
+    ],
+    defaults: {
+      title: '',
+      description: '',
+      media_type: 'image',
+      media_url: '',
+      thumbnail_url: '',
+      badge: '',
+      link_url: '',
+      sort_order: 0,
+      is_active: true
+    },
+    fields: [
+      { name: 'media_type', label: 'Post Type (Image or Video)', type: 'select', options: [{ value: 'image', label: 'Image Post' }, { value: 'video', label: 'Video Post' }] },
+      { name: 'media_url', label: 'Upload Image/Video or Paste URL (MP4 / YouTube / Vimeo / Image URL)', type: 'any-media', required: true },
+      { name: 'thumbnail_url', label: 'Video Thumbnail / Poster Image (Optional)', type: 'image' },
+      { name: 'title', label: 'Post Title', type: 'text' },
+      { name: 'badge', label: 'Badge Label (e.g. New Launch, Demo, Update)', type: 'text' },
+      { name: 'description', label: 'Short Caption / Description', type: 'textarea' },
+      { name: 'link_url', label: 'Optional Link URL', type: 'text' },
+      { name: 'sort_order', label: 'Sort Order', type: 'number' },
+      { name: 'is_active', label: 'Visible on Website', type: 'boolean' }
+    ]
   }
 };
 
@@ -537,14 +568,24 @@ export const ResourceManager = ({ resourceKey, onContentSaved }) => {
                 );
               }
 
-              if (field.type === 'image' || field.type === 'video') {
+              if (field.type === 'image' || field.type === 'video' || field.type === 'any-media') {
                 return (
                   <MediaPickerInput
                     key={field.name}
                     label={field.label}
                     value={val || ''}
-                    onChange={(next) => setFormData({ ...formData, [field.name]: next })}
-                    mediaType={field.type}
+                    onChange={(next) => setFormData((prev) => ({ ...prev, [field.name]: next }))}
+                    mediaType={field.type === 'any-media' ? 'any' : field.type}
+                    placeholder={field.type === 'any-media' ? 'Paste image/video/YouTube URL or click Upload...' : undefined}
+                    onMediaDetected={
+                      field.type === 'any-media'
+                        ? (detectedType) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              media_type: detectedType
+                            }))
+                        : undefined
+                    }
                   />
                 );
               }

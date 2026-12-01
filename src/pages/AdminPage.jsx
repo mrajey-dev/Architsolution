@@ -34,6 +34,7 @@ const NAV_ITEMS = [
   { id: 'inquiries', label: 'Contact Inquiries', icon: Mail, group: 'Enquiries' },
   { id: 'leads', label: 'Business Leads', icon: Users, group: 'Enquiries' },
   { id: 'sections', label: 'Texts, Images & Videos', icon: FileText, group: 'Site Content' },
+  { id: 'media-posts', label: 'Posts & Video Feed', icon: ImageIcon, group: 'Site Content' },
   { id: 'media', label: 'Media Library', icon: ImageIcon, group: 'Site Content' },
   { id: 'services', label: 'Core Services', icon: Layers, group: 'Collections' },
   { id: 'technologies', label: 'Technology Stack', icon: Cpu, group: 'Collections' },
@@ -256,6 +257,7 @@ export const AdminPage = () => {
   const counts = dashboard?.counts || {};
 
   const isResourceTab = [
+    'media-posts',
     'services',
     'technologies',
     'why-us',

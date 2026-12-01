@@ -68,7 +68,12 @@ export const CTA = () => {
             <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <button
                 type="button"
-                onClick={() => window.dispatchEvent(new CustomEvent('open-business-lead-modal'))}
+                onClick={() => {
+                  const contactEl = document.getElementById('contact');
+                  if (contactEl) {
+                    contactEl.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
                 className="btn btn-primary"
                 style={{ padding: '14px 32px', fontSize: '1rem', cursor: 'pointer' }}
               >

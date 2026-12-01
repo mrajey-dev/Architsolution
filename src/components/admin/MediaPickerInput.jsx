@@ -3,11 +3,26 @@ import { Upload, FolderOpen, X, Film, Image as ImageIcon, Loader2 } from 'lucide
 import { adminApi } from '../../services/adminService';
 import { resolveMediaUrl } from '../../services/apiConfig';
 
+const detectUrlType = (url) => {
+  if (!url) return 'image';
+  const lower = url.toLowerCase();
+  if (
+    lower.includes('youtube.com') ||
+    lower.includes('youtu.be') ||
+    lower.includes('vimeo.com') ||
+    /\.(mp4|webm|mov|ogg)(\?.*)?$/.test(lower)
+  ) {
+    return 'video';
+  }
+  return 'image';
+};
+
 export const MediaPickerInput = ({
   label,
   value,
   onChange,
   mediaType = 'image',
+  onMediaDetected,
   placeholder = 'https://... or /logo.png'
 }) => {
   const [uploading, setUploading] = useState(false);
@@ -25,6 +40,9 @@ export const MediaPickerInput = ({
       const res = await adminApi.uploadMediaFile(file, file.name);
       if (res?.data?.url) {
         onChange(res.data.url);
+        if (res.data.type && onMediaDetected) {
+          onMediaDetected(res.data.type);
+        }
       }
     } catch (err) {
       setError(err.message || 'Upload failed');
@@ -38,7 +56,7 @@ export const MediaPickerInput = ({
     setLibraryOpen(true);
     setLoadingLib(true);
     try {
-      const res = await adminApi.getMedia(mediaType);
+      const res = await adminApi.getMedia(mediaType === 'any' ? 'all' : mediaType);
       setAssets(res.data || []);
     } catch (err) {
       setError(err.message || 'Could not load media library');
@@ -48,6 +66,7 @@ export const MediaPickerInput = ({
   };
 
   const resolved = resolveMediaUrl(value);
+  const effectivePreviewType = mediaType === 'any' ? detectUrlType(value) : mediaType;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -61,7 +80,13 @@ export const MediaPickerInput = ({
         <input
           type="text"
           value={value || ''}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => {
+            const nextVal = e.target.value;
+            onChange(nextVal);
+            if (mediaType === 'any' && onMediaDetected && nextVal.trim()) {
+              onMediaDetected(detectUrlType(nextVal));
+            }
+          }}
           placeholder={placeholder}
           style={{
             flex: '1 1 220px',
@@ -94,7 +119,13 @@ export const MediaPickerInput = ({
           {uploading ? 'Uploading...' : 'Upload'}
           <input
             type="file"
-            accept={mediaType === 'video' ? 'video/mp4,video/webm,video/ogg,video/quicktime' : 'image/*'}
+            accept={
+              mediaType === 'video'
+                ? 'video/mp4,video/webm,video/ogg,video/quicktime'
+                : mediaType === 'any'
+                  ? 'image/*,video/mp4,video/webm,video/ogg,video/quicktime'
+                  : 'image/*'
+            }
             onChange={handleFileUpload}
             style={{ display: 'none' }}
             disabled={uploading}
@@ -142,7 +173,7 @@ export const MediaPickerInput = ({
 
       {error && <span style={{ fontSize: '0.78rem', color: '#dc2626' }}>{error}</span>}
 
-      {resolved && mediaType === 'image' && (
+      {resolved && effectivePreviewType === 'image' && (
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '2px' }}>
           <img
             src={resolved}
@@ -160,7 +191,7 @@ export const MediaPickerInput = ({
         </div>
       )}
 
-      {resolved && mediaType === 'video' && (
+      {resolved && effectivePreviewType === 'video' && (
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.78rem', color: '#0d9488' }}>
           <Film size={14} /> Video linked: <span style={{ color: '#475569', wordBreak: 'break-all' }}>{value}</span>
         </div>
@@ -196,7 +227,7 @@ export const MediaPickerInput = ({
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <h4 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#0f172a' }}>
-                Select {mediaType === 'video' ? 'Video' : 'Image'} from Media Library
+                Select {mediaType === 'video' ? 'Video' : mediaType === 'any' ? 'Image or Video' : 'Image'} from Media Library
               </h4>
               <button
                 type="button"
@@ -221,6 +252,9 @@ export const MediaPickerInput = ({
                     type="button"
                     onClick={() => {
                       onChange(asset.url);
+                      if (asset.type && onMediaDetected) {
+                        onMediaDetected(asset.type);
+                      }
                       setLibraryOpen(false);
                     }}
                     style={{

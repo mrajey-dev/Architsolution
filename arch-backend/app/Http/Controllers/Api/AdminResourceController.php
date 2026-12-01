@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\CmsEcommerceSystem;
+use App\Models\CmsMediaPost;
 use App\Models\CmsProcessStep;
 use App\Models\CmsProject;
 use App\Models\CmsService;
@@ -146,6 +147,21 @@ class AdminResourceController extends Controller
                     'rating' => 'required|integer|between:1,5',
                     'verified' => 'nullable|boolean',
                     'avatar' => 'nullable|string|max:500',
+                ],
+            ],
+            'media-posts' => [
+                'model' => CmsMediaPost::class,
+                'order' => ['sort_order', 'id'],
+                'rules' => [
+                    'title' => 'nullable|string|max:200',
+                    'description' => 'nullable|string|max:2000',
+                    'media_type' => 'required|in:image,video',
+                    'media_url' => 'required|string|max:1000',
+                    'thumbnail_url' => 'nullable|string|max:1000',
+                    'badge' => 'nullable|string|max:80',
+                    'link_url' => 'nullable|string|max:500',
+                    'sort_order' => 'nullable|integer',
+                    'is_active' => 'nullable|boolean',
                 ],
             ],
         ];
