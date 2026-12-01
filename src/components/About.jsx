@@ -1,19 +1,20 @@
-import { useRef } from 'react';
-import { 
-  BarChart3, 
-  TrendingUp, 
-  PieChart, 
-  Activity, 
-  Sparkles, 
-  ArrowUpRight,
-  Database,
+import { useRef, useState } from 'react';
+import {
+  Activity,
   Layers,
   Zap,
-  CheckCircle2
+  CheckCircle2,
+  Play
 } from 'lucide-react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { useSiteContent } from '../context/SiteContentContext';
+import { resolveMediaUrl } from '../services/apiConfig';
+import { VideoShowcaseModal } from './VideoShowcaseModal';
 
 export const About = () => {
+  const { getSection } = useSiteContent();
+  const about = getSection('about');
+  const [videoOpen, setVideoOpen] = useState(false);
   const sectionRef = useRef(null);
   const containerRef = useRef(null);
 
@@ -72,14 +73,26 @@ export const About = () => {
         {/* Section Header */}
         <div className="section-header" style={{ marginBottom: '48px' }}>
           <div className="section-tag" style={{ background: 'rgba(59, 130, 246, 0.1)', color: '#2563eb', borderColor: 'rgba(59, 130, 246, 0.25)' }}>
-            <Activity size={14} color="#2563eb" /> Real-Time Business Analytics
+            <Activity size={14} color="#2563eb" /> {about.tag || 'Real-Time Business Analytics'}
           </div>
           <h2 className="section-title">
-            Crafting Software for <span className="gradient-text">Business Growth</span>
+            {about.title_prefix || 'Crafting Software for'} <span className="gradient-text">{about.title_highlight || 'Business Growth'}</span>
           </h2>
           <p className="section-subtitle">
-            We engineer high-performance systems with real-time analytics, automated data pipelines, and actionable executive insights.
+            {about.subtitle || 'We engineer high-performance systems with real-time analytics, automated data pipelines, and actionable executive insights.'}
           </p>
+          {about.showcase_video_url && (
+            <div style={{ marginTop: '20px' }}>
+              <button
+                type="button"
+                onClick={() => setVideoOpen(true)}
+                className="btn btn-primary"
+                style={{ padding: '10px 22px', fontSize: '0.88rem' }}
+              >
+                <Play size={15} fill="#ffffff" /> {about.showcase_video_title || 'Watch Architecture Video'}
+              </button>
+            </div>
+          )}
         </div>
 
         {/* ========================================================================= */}
@@ -152,7 +165,7 @@ export const About = () => {
                   zIndex: 20
                 }}
               >
-                $14%
+                {about.pie_badge || '$14%'}
               </div>
 
               {/* 3D Extruded Pie Chart SVG */}
@@ -204,7 +217,7 @@ export const About = () => {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-primary)' }}>Sales Insights</span>
+                <span style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-primary)' }}>{about.sales_card_title || 'Sales Insights'}</span>
                 <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#2563eb' }} />
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
@@ -284,8 +297,8 @@ export const About = () => {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)' }}>KPI Analysis</span>
-                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#10b981' }}>+48.2%</span>
+                <span style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-muted)' }}>{about.kpi_title || 'KPI Analysis'}</span>
+                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#10b981' }}>{about.kpi_growth || '+48.2%'}</span>
               </div>
 
               {/* Multi-Line Wave SVG with Glowing Nodes */}
@@ -647,6 +660,13 @@ export const About = () => {
           </div>
         </div>
       </div>
+      <VideoShowcaseModal
+        isOpen={videoOpen}
+        onClose={() => setVideoOpen(false)}
+        videoUrl={about.showcase_video_url}
+        title={about.showcase_video_title || 'Architecture Showcase'}
+        posterUrl={resolveMediaUrl(about.showcase_image_url)}
+      />
     </section>
   );
 };

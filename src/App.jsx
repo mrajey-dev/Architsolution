@@ -1,17 +1,30 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Home } from './pages/Home';
 import { EcommercePage } from './pages/EcommercePage';
+import { AdminPage } from './pages/AdminPage';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CustomCursor } from './components/CustomCursor';
 import { BusinessLeadModal } from './components/BusinessLeadModal';
+import { SiteContentProvider } from './context/SiteContentContext';
 
 import './styles/global.css';
 import './styles/animations.css';
 
-export default function App() {
+const AppShell = () => {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
+
+  if (isAdminRoute) {
+    return (
+      <Routes>
+        <Route path="/admin/*" element={<AdminPage />} />
+      </Routes>
+    );
+  }
+
   return (
-    <BrowserRouter>
+    <>
       <CustomCursor />
       <Navbar />
       <BusinessLeadModal />
@@ -21,6 +34,16 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Footer />
-    </BrowserRouter>
+    </>
+  );
+};
+
+export default function App() {
+  return (
+    <SiteContentProvider>
+      <BrowserRouter>
+        <AppShell />
+      </BrowserRouter>
+    </SiteContentProvider>
   );
 }

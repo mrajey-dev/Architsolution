@@ -1,85 +1,41 @@
 import { useState } from 'react';
-import { 
-  Monitor, 
-  Rocket, 
-  BarChart3, 
-  Search, 
-  Settings, 
-  Sparkles, 
-  Check
+import {
+  Monitor,
+  Sparkles,
+  Check,
+  Play
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useSiteContent } from '../context/SiteContentContext';
+import { getIconComponent } from '../utils/iconMap';
+import { VideoShowcaseModal } from './VideoShowcaseModal';
 
-const services = [
-  {
-    step: 'OPTION 01',
-    number: '01',
-    title: 'Web Development',
-    subtitle: 'Fast React & Next.js Platforms',
-    description: 'High-performance web applications built with modern React architecture and sub-second load speeds.',
-    icon: Monitor,
-    color: '#f43f5e',
-    glowColor: 'rgba(244, 63, 94, 0.25)',
-    left: 15,
-    top: 175,
-    features: ['Single Page React Apps', 'SEO & Performance']
-  },
-  {
-    step: 'OPTION 02',
-    number: '02',
-    title: 'Mobile App Development',
-    subtitle: 'iOS & Android Applications',
-    description: 'Native and cross-platform mobile solutions delivering smooth 60fps user experiences.',
-    icon: Rocket,
-    color: '#f97316',
-    glowColor: 'rgba(249, 115, 22, 0.25)',
-    left: 245,
-    top: 25,
-    features: ['React Native & Flutter', 'Offline Sync & Push']
-  },
-  {
-    step: 'OPTION 03',
-    number: '03',
-    title: 'Custom Enterprise Software',
-    subtitle: 'Tailored SaaS & ERP Systems',
-    description: 'End-to-end custom software built to streamline complex business workflows and automate operations.',
-    icon: BarChart3,
-    color: '#4f46e5',
-    glowColor: 'rgba(79, 70, 229, 0.25)',
-    left: 475,
-    top: 175,
-    features: ['Custom ERP & CRM', 'API Microservices']
-  },
-  {
-    step: 'OPTION 04',
-    number: '04',
-    title: 'AI & Automation Systems',
-    subtitle: 'Intelligent AI Workflows',
-    description: 'Intelligent automation agents, LLM integrations, and predictive data systems to accelerate productivity.',
-    icon: Search,
-    color: '#8b5cf6',
-    glowColor: 'rgba(139, 92, 246, 0.25)',
-    left: 705,
-    top: 25,
-    features: ['AI Agent Workflows', 'Smart Data Analytics']
-  },
-  {
-    step: 'OPTION 05',
-    number: '05',
-    title: 'Cloud & DevOps Solutions',
-    subtitle: 'AWS Cloud Infrastructure',
-    description: 'Scalable cloud infrastructure, automated CI/CD deployment pipelines, and 99.9% uptime monitoring.',
-    icon: Settings,
-    color: '#06b6d4',
-    glowColor: 'rgba(6, 182, 212, 0.25)',
-    left: 935,
-    top: 175,
-    features: ['AWS & Docker Deploy', 'CI/CD Automation']
-  }
+const CIRCUIT_SLOTS = [
+  { left: 15, top: 175 },
+  { left: 245, top: 25 },
+  { left: 475, top: 175 },
+  { left: 705, top: 25 },
+  { left: 935, top: 175 }
 ];
 
 export const Services = () => {
+  const { content, getSection } = useSiteContent();
+  const header = getSection('services_header');
   const [hoveredIdx, setHoveredIdx] = useState(null);
+  const [activeVideo, setActiveVideo] = useState(null);
+
+  const services = (content.services || []).map((item, idx) => {
+    const slot = CIRCUIT_SLOTS[idx] || { left: 15 + idx * 230, top: idx % 2 === 0 ? 175 : 25 };
+    return {
+      ...item,
+      icon: getIconComponent(item.icon_name || item.icon, Monitor),
+      color: item.color || '#4f46e5',
+      glowColor: item.glow_color || item.glowColor || 'rgba(79, 70, 229, 0.25)',
+      features: Array.isArray(item.features) ? item.features : [],
+      left: item.left ?? slot.left,
+      top: item.top ?? slot.top
+    };
+  });
 
   return (
     <section
@@ -109,13 +65,13 @@ export const Services = () => {
         {/* Section Header */}
         <div className="section-header">
           <div className="section-tag" style={{ background: 'rgba(79, 70, 229, 0.08)', color: '#4f46e5', borderColor: 'rgba(79, 70, 229, 0.25)' }}>
-            <Sparkles size={14} color="#4f46e5" /> Engineering Capabilities
+            <Sparkles size={14} color="#4f46e5" /> {header.tag || 'Engineering Capabilities'}
           </div>
           <h2 className="section-title">
-            Our Core <span className="gradient-text">Services & Solutions</span>
+            {header.title_prefix || 'Our Core'} <span className="gradient-text">{header.title_highlight || 'Services & Solutions'}</span>
           </h2>
           <p className="section-subtitle">
-            An end-to-end digital lifecycle designed to take your ideas from concept to enterprise scale.
+            {header.subtitle || 'An end-to-end digital lifecycle designed to take your ideas from concept to enterprise scale.'}
           </p>
         </div>
 
@@ -208,8 +164,8 @@ export const Services = () => {
               />
             </svg>
 
-            {/* Exactly positioned 5 Cards */}
-            {services.map((item, idx) => {
+            {/* Exactly positioned first 5 Cards */}
+            {services.slice(0, 5).map((item, idx) => {
               const IconComp = item.icon;
               const isHovered = hoveredIdx === idx;
 
@@ -301,7 +257,7 @@ export const Services = () => {
 
                   {/* Feature Checkmarks */}
                   <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '3px', width: '100%' }}>
-                    {item.features.map((feat, fIdx) => (
+                    {item.features.slice(0, 2).map((feat, fIdx) => (
                       <div
                         key={fIdx}
                         style={{
@@ -316,6 +272,24 @@ export const Services = () => {
                         <Check size={10} color={item.color} /> {feat}
                       </div>
                     ))}
+                    {item.video_url && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveVideo({ url: item.video_url, title: item.title, poster: item.image_url })}
+                        style={{
+                          marginTop: '4px',
+                          fontSize: '0.65rem',
+                          fontWeight: 700,
+                          color: item.color,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '4px'
+                        }}
+                      >
+                        <Play size={10} /> Demo
+                      </button>
+                    )}
                   </div>
                 </motion.div>
               );
@@ -392,6 +366,14 @@ export const Services = () => {
         </div>
 
       </div>
+
+      <VideoShowcaseModal
+        isOpen={Boolean(activeVideo)}
+        onClose={() => setActiveVideo(null)}
+        videoUrl={activeVideo?.url}
+        title={activeVideo?.title}
+        posterUrl={activeVideo?.poster}
+      />
 
       <style>{`
         @media (max-width: 992px) {

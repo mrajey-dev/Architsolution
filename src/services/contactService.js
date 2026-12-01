@@ -1,29 +1,34 @@
-/**
- * Contact & Business Lead Service - API Abstraction Layer for Arch IT Solution
- * Connects directly to PHP Laravel REST API with fallback simulation.
- */
+import { API_BASE_URL } from './apiConfig';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
-
-export const submitContactForm = async (formData) => {
+export const submitContactForm = async (formData, source = 'contact_form') => {
   try {
     const response = await fetch(`${API_BASE_URL}/contact`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Accept': 'application/json'
+        Accept: 'application/json'
       },
-      body: JSON.stringify(formData)
+      body: JSON.stringify({
+        ...formData,
+        source: formData.source || source
+      })
     });
 
+    const data = await response.json().catch(() => ({}));
     if (response.ok) {
-      return await response.json();
+      return data;
+    }
+
+    if (response.status >= 400 && response.status < 500) {
+      throw new Error(data.message || 'Please check your input fields and try again.');
     }
   } catch (error) {
+    if (error.message && !error.message.includes('fetch') && !error.message.includes('Failed to fetch') && !error.message.includes('NetworkError')) {
+      throw error;
+    }
     console.warn('Backend API unreachable, using simulated response:', error);
   }
 
-  // Simulated fallback if local backend server is not running
   return new Promise((resolve, reject) => {
     setTimeout(() => {
       if (!formData.name || !formData.email || !formData.projectDetails) {
@@ -45,11 +50,12 @@ export const submitContactForm = async (formData) => {
 
       resolve({
         success: true,
-        message: 'Thank you! Your project request has been submitted. Our engineering team will get back to you within 24 hours.',
+        message:
+          'Thank you! Your project request has been submitted. Our engineering team will get back to you within 24 hours.',
         timestamp: new Date().toISOString(),
         referenceId: `ARCH-${Math.floor(100000 + Math.random() * 900000)}`
       });
-    }, 1000);
+    }, 800);
   });
 };
 
@@ -59,7 +65,7 @@ export const submitBusinessLeadForm = async (leadData) => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Accept': 'application/json'
+        Accept: 'application/json'
       },
       body: JSON.stringify({
         name: leadData.name,
@@ -75,28 +81,26 @@ export const submitBusinessLeadForm = async (leadData) => {
       })
     });
 
+    const data = await response.json().catch(() => ({}));
     if (response.ok) {
-      const data = await response.json();
       return {
         success: true,
         message: data.message || 'Inquiry stored successfully.',
-        referenceId: data.reference_id || data.referenceId || `ARCH-BIZ-${Math.floor(100000 + Math.random() * 900000)}`
+        referenceId:
+          data.reference_id || data.referenceId || `ARCH-BIZ-${Math.floor(100000 + Math.random() * 900000)}`
       };
-    } else {
-      const errorData = await response.json().catch(() => ({}));
-      if (errorData.message) {
-        throw new Error(errorData.message);
-      }
+    }
+
+    if (data.message) {
+      throw new Error(data.message);
     }
   } catch (error) {
-    // If backend is active and responded with validation error, propagate it
     if (error.message && !error.message.includes('fetch') && !error.message.includes('Failed to fetch')) {
       throw error;
     }
     console.warn('Laravel backend not reachable at ' + API_BASE_URL + ', using simulated response:', error);
   }
 
-  // Simulated fallback for local testing without server running
   return new Promise((resolve, reject) => {
     setTimeout(() => {
       if (!leadData.name || !leadData.email || !leadData.company) {
@@ -119,10 +123,11 @@ export const submitBusinessLeadForm = async (leadData) => {
       const leadId = `ARCH-BIZ-${Math.floor(100000 + Math.random() * 900000)}`;
       resolve({
         success: true,
-        message: 'Thank you! Your business inquiry has been prioritized. A dedicated Solution Architect will review your requirements and reach out within 24 hours.',
+        message:
+          'Thank you! Your business inquiry has been prioritized. A dedicated Solution Architect will review your requirements and reach out within 24 hours.',
         timestamp: new Date().toISOString(),
         referenceId: leadId
       });
-    }, 1000);
+    }, 800);
   });
 };

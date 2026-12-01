@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Compass, Palette, Code, Rocket } from 'lucide-react';
+import { Compass, Rocket } from 'lucide-react';
+import { useSiteContent } from '../context/SiteContentContext';
+import { getIconComponent } from '../utils/iconMap';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const steps = [
-  { number: '01', title: 'Plan', icon: Compass, desc: 'Defining requirements, system architecture, and project roadmap.' },
-  { number: '02', title: 'Design', icon: Palette, desc: 'Crafting modern UI layouts and responsive design prototypes.' },
-  { number: '03', title: 'Build', icon: Code, desc: 'Developing clean React frontend and reliable backend services.' },
-  { number: '04', title: 'Launch', icon: Rocket, desc: 'Deploying to cloud servers with 24/7 post-launch support.' }
-];
-
 export const Process = () => {
+  const { content, getSection } = useSiteContent();
+  const header = getSection('process_header');
+  const steps = (content.processSteps || []).map((s) => ({
+    ...s,
+    desc: s.description || s.desc,
+    icon: getIconComponent(s.icon_name || s.icon, Compass)
+  }));
+
   const sectionRef = useRef(null);
   const svgPathRef = useRef(null);
   const [activeStepIndex, setActiveStepIndex] = useState(0);
@@ -56,13 +59,13 @@ export const Process = () => {
       <div className="container">
         <div className="section-header">
           <div className="section-tag">
-            <Rocket size={14} color="var(--accent-mint)" /> Simple 4-Step Process
+            <Rocket size={14} color="var(--accent-mint)" /> {header.tag || 'Simple 4-Step Process'}
           </div>
           <h2 className="section-title">
-            How We Deliver <span className="gradient-text">Your Software</span>
+            {header.title_prefix || 'How We Deliver'} <span className="gradient-text">{header.title_highlight || 'Your Software'}</span>
           </h2>
           <p className="section-subtitle">
-            A fast, predictable engineering workflow designed for quality and speed.
+            {header.subtitle || 'A fast, predictable engineering workflow designed for quality and speed.'}
           </p>
         </div>
 

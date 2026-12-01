@@ -16,9 +16,15 @@ import {
   Menu
 } from 'lucide-react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { useSiteContent } from '../context/SiteContentContext';
+import { resolveMediaUrl } from '../services/apiConfig';
+import { VideoShowcaseModal } from './VideoShowcaseModal';
 
 export const Hero = () => {
+  const { getSection } = useSiteContent();
+  const hero = getSection('hero');
   const [activeDevice, setActiveDevice] = useState('all'); // 'all' | 'desktop' | 'tablet' | 'mobile'
+  const [videoOpen, setVideoOpen] = useState(false);
   const containerRef = useRef(null);
 
   // Smooth 3D Mouse Parallax Physics
@@ -47,12 +53,13 @@ export const Hero = () => {
   };
 
   // Avatar demo stack
-  const avatars = [
+  const defaultAvatars = [
     'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
     'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80',
     'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
     'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80'
   ];
+  const avatars = (Array.isArray(hero.avatars) && hero.avatars.length > 0 ? hero.avatars : defaultAvatars).map(resolveMediaUrl);
 
   return (
     <section
@@ -211,7 +218,7 @@ export const Hero = () => {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>Live Growth</span>
+              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>{hero.growth_label || 'Live Growth'}</span>
               <div
                 style={{
                   display: 'flex',
@@ -225,7 +232,7 @@ export const Hero = () => {
                   fontWeight: 700
                 }}
               >
-                <TrendingUp size={12} /> +2.4%
+                <TrendingUp size={12} /> {hero.growth_value || '+2.4%'}
               </div>
             </div>
             {/* Glowing SVG Wave Chart */}
@@ -284,7 +291,7 @@ export const Hero = () => {
               <Heart size={20} fill="#ec4899" color="#ec4899" />
             </div>
             <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#ffffff', letterSpacing: '0.02em' }}>
-              1.2K
+              {hero.likes_count || '1.2K'}
             </span>
           </motion.div>
 
@@ -328,10 +335,10 @@ export const Hero = () => {
             </div>
             <div>
               <div style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-                Project Completed!
+                {hero.toast_title || 'Project Completed!'}
               </div>
               <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                Website redesign was completed successfully.
+                {hero.toast_subtitle || 'Website redesign was completed successfully.'}
               </div>
             </div>
           </motion.div>
@@ -512,10 +519,10 @@ export const Hero = () => {
                         fontSize: '0.75rem'
                       }}
                     >
-                      P
+                      {hero.screen_brand_letter || 'P'}
                     </div>
                     <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#ffffff', letterSpacing: '-0.02em' }}>
-                      Your logo
+                      {hero.screen_brand_name || 'Your logo'}
                     </span>
                   </div>
 
@@ -551,7 +558,7 @@ export const Hero = () => {
                       marginBottom: '10px'
                     }}
                   >
-                    ERP Software <br />
+                    {hero.desktop_title_line1 || 'ERP Software'} <br />
                     <span
                       style={{
                         background: 'var(--gradient-text-accent)',
@@ -559,7 +566,7 @@ export const Hero = () => {
                         WebkitTextFillColor: 'transparent'
                       }}
                     >
-                      For Every Business
+                      {hero.desktop_title_highlight || 'For Every Business'}
                     </span>
                   </h2>
                   <p
@@ -570,7 +577,7 @@ export const Hero = () => {
                       marginBottom: '18px'
                     }}
                   >
-                    Transform your business with our powerful, scalable, and intuitive ERP software. Designed to streamline operations and drive growth.
+                    {hero.desktop_description || 'Transform your business with our powerful, scalable, and intuitive ERP software. Designed to streamline operations and drive growth.'}
                   </p>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <a
@@ -585,15 +592,26 @@ export const Hero = () => {
                         boxShadow: 'var(--shadow-glow-pink)'
                       }}
                     >
-                      Get Started
+                      {hero.desktop_primary_btn || 'Get Started'}
                     </a>
-                    <a
-                      href="#projects"
-                      className="btn-glass-play"
-                      style={{ padding: '6px 14px', fontSize: '0.75rem' }}
-                    >
-                      <Play size={10} fill="#ffffff" /> Learn More
-                    </a>
+                    {hero.hero_video_url ? (
+                      <button
+                        type="button"
+                        onClick={() => setVideoOpen(true)}
+                        className="btn-glass-play"
+                        style={{ padding: '6px 14px', fontSize: '0.75rem', cursor: 'pointer' }}
+                      >
+                        <Play size={10} fill="#ffffff" /> {hero.desktop_secondary_btn || 'Watch Video'}
+                      </button>
+                    ) : (
+                      <a
+                        href="#projects"
+                        className="btn-glass-play"
+                        style={{ padding: '6px 14px', fontSize: '0.75rem' }}
+                      >
+                        <Play size={10} fill="#ffffff" /> {hero.desktop_secondary_btn || 'Learn More'}
+                      </a>
+                    )}
                   </div>
                 </div>
 
@@ -617,9 +635,9 @@ export const Hero = () => {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                       <Users size={12} color="#ffffff" />
-                      <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#ffffff' }}>18K+</span>
+                      <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#ffffff' }}>{hero.happy_customers_count || '18K+'}</span>
                     </div>
-                    <span style={{ fontSize: '0.65rem', color: 'rgba(255, 255, 255, 0.7)' }}>Happy Customers</span>
+                    <span style={{ fontSize: '0.65rem', color: 'rgba(255, 255, 255, 0.7)' }}>{hero.happy_customers_label || 'Happy Customers'}</span>
                     {/* Avatar stack */}
                     <div style={{ display: 'flex', marginTop: '2px' }}>
                       {avatars.map((url, i) => (
@@ -641,8 +659,8 @@ export const Hero = () => {
 
                   {/* Metric 2: Satisfaction Rate */}
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px' }}>
-                    <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#ffffff' }}>98%</span>
-                    <span style={{ fontSize: '0.65rem', color: 'rgba(255, 255, 255, 0.7)' }}>Satisfaction Rate</span>
+                    <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#ffffff' }}>{hero.satisfaction_rate || '98%'}</span>
+                    <span style={{ fontSize: '0.65rem', color: 'rgba(255, 255, 255, 0.7)' }}>{hero.satisfaction_label || 'Satisfaction Rate'}</span>
                     {/* Glowing Circular Gauge */}
                     <svg width="24" height="24" viewBox="0 0 36 36">
                       <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="3" />
@@ -664,9 +682,9 @@ export const Hero = () => {
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                       <Headphones size={12} color="#c084fc" />
-                      <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#ffffff' }}>24/7</span>
+                      <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#ffffff' }}>{hero.support_badge || '24/7'}</span>
                     </div>
-                    <span style={{ fontSize: '0.65rem', color: 'rgba(255, 255, 255, 0.7)' }}>Support</span>
+                    <span style={{ fontSize: '0.65rem', color: 'rgba(255, 255, 255, 0.7)' }}>{hero.support_label || 'Support'}</span>
                   </div>
                 </div>
               </div>
@@ -744,9 +762,9 @@ export const Hero = () => {
                         fontWeight: 900
                       }}
                     >
-                      P
+                      {hero.screen_brand_letter || 'P'}
                     </div>
-                    <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#ffffff' }}>Your logo</span>
+                    <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#ffffff' }}>{hero.screen_brand_name || 'Your logo'}</span>
                   </div>
                   <Menu size={14} color="#ffffff" />
                 </div>
@@ -754,11 +772,11 @@ export const Hero = () => {
                 {/* Tablet Copy */}
                 <div>
                   <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#ffffff', lineHeight: 1.2, marginBottom: '6px' }}>
-                    CRM<br />
-                    <span style={{ color: 'var(--accent-cyan)' }}>For Your Business</span>
+                    {hero.tablet_title_line1 || 'CRM'}<br />
+                    <span style={{ color: 'var(--accent-cyan)' }}>{hero.tablet_title_highlight || 'For Your Business'}</span>
                   </h3>
                   <p style={{ fontSize: '0.68rem', color: 'rgba(255, 255, 255, 0.75)', marginBottom: '10px' }}>
-                    Manage customer relationships, sales, leads, and interactions efficiently from one centralized system.
+                    {hero.tablet_description || 'Manage customer relationships, sales, leads, and interactions efficiently from one centralized system.'}
                   </p>
                   <button
                     style={{
@@ -787,16 +805,16 @@ export const Hero = () => {
                   }}
                 >
                   <div style={{ textAlign: 'center' }}>
-                    <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#ffffff' }}>18K+</div>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#ffffff' }}>{hero.happy_customers_count || '18K+'}</div>
                     <div style={{ fontSize: '0.55rem', color: 'rgba(255, 255, 255, 0.65)' }}>Users</div>
                   </div>
                   <div style={{ textAlign: 'center' }}>
-                    <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--accent-cyan)' }}>98%</div>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--accent-cyan)' }}>{hero.satisfaction_rate || '98%'}</div>
                     <div style={{ fontSize: '0.55rem', color: 'rgba(255, 255, 255, 0.65)' }}>Rate</div>
                   </div>
                   <div style={{ textAlign: 'center' }}>
-                    <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#c084fc' }}>24/7</div>
-                    <div style={{ fontSize: '0.55rem', color: 'rgba(255, 255, 255, 0.65)' }}>Support</div>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#c084fc' }}>{hero.support_badge || '24/7'}</div>
+                    <div style={{ fontSize: '0.55rem', color: 'rgba(255, 255, 255, 0.65)' }}>{hero.support_label || 'Support'}</div>
                   </div>
                 </div>
               </div>
@@ -856,9 +874,9 @@ export const Hero = () => {
                         fontWeight: 900
                       }}
                     >
-                      P
+                      {hero.screen_brand_letter || 'P'}
                     </div>
-                    <span style={{ fontSize: '0.62rem', fontWeight: 800, color: '#ffffff' }}>Your logo</span>
+                    <span style={{ fontSize: '0.62rem', fontWeight: 800, color: '#ffffff' }}>{hero.screen_brand_name || 'Your logo'}</span>
                   </div>
                   <Menu size={12} color="#ffffff" />
                 </div>
@@ -866,11 +884,11 @@ export const Hero = () => {
                 {/* Phone Headline & CTA */}
                 <div>
                   <div style={{ fontSize: '0.85rem', fontWeight: 800, color: '#ffffff', lineHeight: 1.15, marginBottom: '4px' }}>
-                    App Development<br />
-                    <span style={{ color: 'var(--accent-cyan)' }}>Android & iOS</span>
+                    {hero.mobile_title_line1 || 'App Development'}<br />
+                    <span style={{ color: 'var(--accent-cyan)' }}>{hero.mobile_title_highlight || 'Android & iOS'}</span>
                   </div>
                   <div style={{ fontSize: '0.58rem', color: 'rgba(255, 255, 255, 0.75)', marginBottom: '8px' }}>
-                    Beautiful & responsive.
+                    {hero.mobile_description || 'Beautiful & responsive.'}
                   </div>
                   <button
                     style={{
@@ -899,7 +917,7 @@ export const Hero = () => {
                     justifyContent: 'space-between'
                   }}
                 >
-                  <span style={{ fontSize: '0.58rem', fontWeight: 700, color: '#ffffff' }}>18K+ Users</span>
+                  <span style={{ fontSize: '0.58rem', fontWeight: 700, color: '#ffffff' }}>{hero.happy_customers_count || '18K+'} Users</span>
                   <div style={{ display: 'flex' }}>
                     {avatars.slice(0, 3).map((url, i) => (
                       <img
@@ -927,6 +945,14 @@ export const Hero = () => {
         {/* ========================================================================= */}
 
       </div>
+
+      <VideoShowcaseModal
+        isOpen={videoOpen}
+        onClose={() => setVideoOpen(false)}
+        videoUrl={hero.hero_video_url}
+        title={hero.hero_video_title || 'Arch IT Platform Overview'}
+        posterUrl={hero.hero_video_poster}
+      />
 
       <style>{`
         @media (max-width: 992px) {

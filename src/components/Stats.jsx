@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { statsData } from '../data/stats';
 import { TrendingUp } from 'lucide-react';
+import { useSiteContent } from '../context/SiteContentContext';
 
 const CounterCard = ({ stat }) => {
   const [count, setCount] = useState(0);
@@ -81,15 +81,19 @@ const CounterCard = ({ stat }) => {
 };
 
 export const Stats = () => {
+  const { content, getSection } = useSiteContent();
+  const header = getSection('stats_header');
+  const statsData = content.stats || [];
+
   return (
     <section style={{ padding: '100px 0', background: 'var(--bg-secondary)', position: 'relative' }}>
       <div className="container">
         <div className="section-header" style={{ marginBottom: '48px' }}>
           <div className="section-tag">
-            <TrendingUp size={14} color="var(--accent-mint)" /> Proven Business Impact
+            <TrendingUp size={14} color="var(--accent-mint)" /> {header.tag || 'Proven Business Impact'}
           </div>
           <h2 className="section-title">
-            Numbers That Define Our <span className="gradient-text">Track Record</span>
+            {header.title_prefix || 'Numbers That Define Our'} <span className="gradient-text">{header.title_highlight || 'Track Record'}</span>
           </h2>
         </div>
 

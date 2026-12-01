@@ -19,6 +19,12 @@ export const CustomCursor = () => {
     document.body.classList.add('custom-cursor-active');
 
     const handleMouseMove = (e) => {
+      const target = e.target;
+      const isOverModal = target?.closest('[role="dialog"], .modal-backdrop, .biz-popup-backdrop, .biz-popup-card') || document.body.classList.contains('modal-open');
+      if (isOverModal) {
+        setIsVisible(false);
+        return;
+      }
       setIsVisible(true);
       setPosition({ x: e.clientX, y: e.clientY });
     };
@@ -29,13 +35,19 @@ export const CustomCursor = () => {
 
     const handleMouseOver = (e) => {
       const target = e.target;
-      const isInteractive = target.closest('a, button, input, textarea, [role="button"], .interactive-card');
+      const isOverModal = target?.closest('[role="dialog"], .modal-backdrop, .biz-popup-backdrop, .biz-popup-card') || document.body.classList.contains('modal-open');
+      if (isOverModal) {
+        setIsVisible(false);
+        return;
+      }
+      const isInteractive = target?.closest('a, button, [role="button"], .interactive-card');
       if (isInteractive) {
         setIsHovered(true);
       } else {
         setIsHovered(false);
       }
     };
+
 
     window.addEventListener('mousemove', handleMouseMove);
     window.addEventListener('mousedown', handleMouseDown);
@@ -72,7 +84,7 @@ export const CustomCursor = () => {
   if (isTouchDevice || !isVisible) return null;
 
   return (
-    <div style={{ pointerEvents: 'none', position: 'fixed', inset: 0, zIndex: 9999 }}>
+    <div style={{ pointerEvents: 'none', position: 'fixed', inset: 0, zIndex: 999999 }}>
       {/* Central Modern Accent Dot */}
       <div
         style={{

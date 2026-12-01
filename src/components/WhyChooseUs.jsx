@@ -1,19 +1,16 @@
 import { useEffect, useRef } from 'react';
-import { whyUsData } from '../data/whyUs';
-import { ShieldCheck, Zap, Layers, Clock, CheckCircle } from 'lucide-react';
+import { ShieldCheck, CheckCircle } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useSiteContent } from '../context/SiteContentContext';
+import { getIconComponent } from '../utils/iconMap';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const iconMap = {
-  ShieldCheck,
-  Zap,
-  Layers,
-  Clock
-};
-
 export const WhyChooseUs = () => {
+  const { content, getSection } = useSiteContent();
+  const header = getSection('why_us_header');
+  const whyUsData = content.whyUs || [];
   const sectionRef = useRef(null);
   const gridRef = useRef(null);
 
@@ -47,19 +44,19 @@ export const WhyChooseUs = () => {
       <div className="container" style={{ position: 'relative', zIndex: 2 }}>
         <div className="section-header">
           <div className="section-tag">
-            <CheckCircle size={14} color="var(--accent-mint)" /> Why Choose Us
+            <CheckCircle size={14} color="var(--accent-mint)" /> {header.tag || 'Why Choose Us'}
           </div>
           <h2 className="section-title">
-            Built for Businesses That Value <span className="gradient-text">Results</span>
+            {header.title_prefix || 'Built for Businesses That Value'} <span className="gradient-text">{header.title_highlight || 'Results'}</span>
           </h2>
           <p className="section-subtitle">
-            We deliver custom software products engineered to automate your operations and scale effortlessly.
+            {header.subtitle || 'We deliver custom software products engineered to automate your operations and scale effortlessly.'}
           </p>
         </div>
 
         <div ref={gridRef} className="grid-2">
           {whyUsData.map((item) => {
-            const IconComp = iconMap[item.icon] || ShieldCheck;
+            const IconComp = getIconComponent(item.icon_name || item.icon, ShieldCheck);
             return (
               <div key={item.id} className="glass-card interactive-card why-us-card" style={{ padding: '32px', display: 'flex', gap: '20px', alignItems: 'flex-start', background: '#ffffff', border: '1px solid var(--glass-border)', boxShadow: 'var(--shadow-md)' }}>
                 <div

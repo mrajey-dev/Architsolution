@@ -1,11 +1,16 @@
-import { useEffect, useRef } from 'react';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Sparkles, Play } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useSiteContent } from '../context/SiteContentContext';
+import { VideoShowcaseModal } from './VideoShowcaseModal';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export const CTA = () => {
+  const { getSection } = useSiteContent();
+  const cta = getSection('cta');
+  const [videoOpen, setVideoOpen] = useState(false);
   const sectionRef = useRef(null);
   const cardRef = useRef(null);
 
@@ -49,28 +54,47 @@ export const CTA = () => {
         >
           <div style={{ position: 'relative', zIndex: 2, maxWidth: '640px', margin: '0 auto' }}>
             <div className="section-tag" style={{ marginBottom: '18px' }}>
-              <Sparkles size={14} color="var(--accent-mint)" /> Ready to Build?
+              <Sparkles size={14} color="var(--accent-mint)" /> {cta.tag || 'Ready to Build?'}
             </div>
 
             <h2 style={{ fontSize: 'clamp(2rem, 3.8vw, 3rem)', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '16px' }}>
-              Let&apos;s Build Your Next <span className="gradient-text">Digital Product</span>
+              {cta.title_prefix || "Let's Build Your Next"} <span className="gradient-text">{cta.title_highlight || 'Digital Product'}</span>
             </h2>
 
             <p style={{ fontSize: '1.05rem', color: 'var(--text-secondary)', marginBottom: '32px', lineHeight: 1.6 }}>
-              Whether you need a modern web app, mobile application, or custom software—our engineering team is here to help.
+              {cta.description || 'Whether you need a modern web app, mobile application, or custom software—our engineering team is here to help.'}
             </p>
 
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent('open-business-lead-modal'))}
-              className="btn btn-primary"
-              style={{ padding: '14px 32px', fontSize: '1rem', cursor: 'pointer' }}
-            >
-              Get Free Consultation <ArrowRight size={18} />
-            </button>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('open-business-lead-modal'))}
+                className="btn btn-primary"
+                style={{ padding: '14px 32px', fontSize: '1rem', cursor: 'pointer' }}
+              >
+                {cta.button_text || 'Get Free Consultation'} <ArrowRight size={18} />
+              </button>
+              {cta.video_url && (
+                <button
+                  type="button"
+                  onClick={() => setVideoOpen(true)}
+                  className="btn btn-secondary"
+                  style={{ padding: '14px 26px', fontSize: '1rem', cursor: 'pointer' }}
+                >
+                  <Play size={16} /> Watch Intro Video
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
+
+      <VideoShowcaseModal
+        isOpen={videoOpen}
+        onClose={() => setVideoOpen(false)}
+        videoUrl={cta.video_url}
+        title={cta.title_highlight || 'Arch IT Solution'}
+      />
     </section>
   );
 };

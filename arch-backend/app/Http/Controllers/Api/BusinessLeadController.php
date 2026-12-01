@@ -12,9 +12,26 @@ class BusinessLeadController extends Controller
     /**
      * Display a listing of incoming business leads.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $leads = BusinessLead::latest()->paginate(25);
+        $query = BusinessLead::latest();
+
+        if ($request->filled('status') && $request->input('status') !== 'all') {
+            $query->where('status', $request->input('status'));
+        }
+
+        if ($request->filled('search')) {
+            $search = trim($request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('company', 'like', "%{$search}%")
+                  ->orWhere('reference_id', 'like', "%{$search}%")
+                  ->orWhere('service', 'like', "%{$search}%");
+            });
+        }
+
+        $leads = $request->boolean('all') ? $query->get() : $query->paginate(25);
         return response()->json([
             'success' => true,
             'data'    => $leads
@@ -93,21 +110,42 @@ class BusinessLeadController extends Controller
     }
 
     /**
-     * Update lead pipeline status (e.g. contacted, proposal_sent, closed).
+     * Update lead pipeline status & admin notes.
      */
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:new,contacted,in_discussion,proposal_sent,closed'
+            'status' => 'nullable|in:new,contacted,in_discussion,proposal_sent,closed',
+            'admin_notes' => 'nullable|string|max:3000',
         ]);
 
         $lead = BusinessLead::findOrFail($id);
-        $lead->update(['status' => $request->input('status')]);
+        if ($request->has('status')) {
+            $lead->status = $request->input('status');
+        }
+        if ($request->has('admin_notes')) {
+            $lead->admin_notes = $request->input('admin_notes');
+        }
+        $lead->save();
 
         return response()->json([
             'success' => true,
-            'message' => 'Status updated successfully.',
+            'message' => 'Lead updated successfully.',
             'data'    => $lead
+        ]);
+    }
+
+    /**
+     * Delete a business lead.
+     */
+    public function destroy($id)
+    {
+        $lead = BusinessLead::findOrFail($id);
+        $lead->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Business lead deleted.'
         ]);
     }
 }

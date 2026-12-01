@@ -1,87 +1,56 @@
 import { useState } from 'react';
-import { 
-  Users, 
-  Search, 
-  ArrowUpRight, 
-  Sparkles, 
-  CheckCircle2, 
-  TrendingUp, 
-  ExternalLink,
+import {
+  Users,
+  Search,
+  TrendingUp,
   ShieldCheck,
   Zap,
-  Globe
+  Globe,
+  Play
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-
-const clientsData = {
-  active: [
-    {
-      id: 'kierra',
-      name: 'Kierra Mango',
-      role: 'CEO at Pulse',
-      url: 'www.pulse.com',
-      avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80',
-      tag: 'Ready to buy',
-      status: 'Enterprise Client',
-      projectTitle: 'Pulse HealthTech ERP',
-      metrics: '+340% Efficiency',
-      impact: 'Automated 120,000+ patient records with HIPAA-compliant React & Node architecture.',
-      tech: ['React', 'Next.js', 'PostgreSQL', 'Docker']
-    },
-    {
-      id: 'infosteam',
-      name: 'Sarah Chen',
-      role: 'CTO at InfoSteam',
-      url: 'www.infosteam.io',
-      avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=300&q=80',
-      tag: 'Closed Won',
-      status: 'Scale-up Partner',
-      projectTitle: 'InfoSteam Global Logistics',
-      metrics: '99.99% Uptime',
-      impact: 'Real-time freight telemetry tracking handling 15M daily geo-coordinate events.',
-      tech: ['React Native', 'AWS IoT', 'Redis', 'Python']
-    }
-  ],
-  prospects: [
-    {
-      id: 'angel',
-      name: 'Angel Dokidis',
-      role: 'CMO at Info wave',
-      url: 'www.infowave.com',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
-      tag: 'In Negotiation',
-      status: 'AI Platform',
-      projectTitle: 'InfoWave AI Insights Engine',
-      metrics: '10x Speedup',
-      impact: 'Automated predictive marketing engine powered by custom LLM pipeline & Next.js UI.',
-      tech: ['Next.js', 'FastAPI', 'PyTorch', 'Tailwind']
-    },
-    {
-      id: 'datavibe',
-      name: 'Marcus Vance',
-      role: 'VP Engineering at DataVibe',
-      url: 'www.datavibe.ai',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
-      tag: 'Proposal Sent',
-      status: 'Fintech Cloud',
-      projectTitle: 'DataVibe Financial Core',
-      metrics: '<30ms Latency',
-      impact: 'High-frequency algorithmic trade reconciliation dashboard with sub-second websocket streaming.',
-      tech: ['React', 'TypeScript', 'Go', 'Kubernetes']
-    }
-  ]
-};
+import { useSiteContent } from '../context/SiteContentContext';
+import { resolveMediaUrl } from '../services/apiConfig';
+import { getIconComponent } from '../utils/iconMap';
+import { VideoShowcaseModal } from './VideoShowcaseModal';
 
 export const Projects = () => {
+  const { content, getSection } = useSiteContent();
+  const header = getSection('projects_header');
   const [activeIdx, setActiveIdx] = useState(0);
   const [prospectIdx, setProspectIdx] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
+  const [videoModal, setVideoModal] = useState(null);
 
-  const currentActive = clientsData.active[activeIdx];
-  const nextActive = clientsData.active[(activeIdx + 1) % clientsData.active.length];
+  const allProjects = content.projects || [];
+  const q = searchQuery.trim().toLowerCase();
 
-  const currentProspect = clientsData.prospects[prospectIdx];
-  const nextProspect = clientsData.prospects[(prospectIdx + 1) % clientsData.prospects.length];
+  const matchesSearch = (p) =>
+    !q ||
+    (p.name || '').toLowerCase().includes(q) ||
+    (p.project_title || '').toLowerCase().includes(q) ||
+    (p.role || '').toLowerCase().includes(q) ||
+    (p.status_label || '').toLowerCase().includes(q);
+
+  const activeList = allProjects.filter((p) => (p.group_type || 'active') === 'active' && matchesSearch(p));
+  const prospectList = allProjects.filter((p) => p.group_type === 'prospect' && matchesSearch(p));
+
+  const safeActiveList = activeList.length > 0 ? activeList : allProjects.filter((p) => (p.group_type || 'active') === 'active');
+  const safeProspectList = prospectList.length > 0 ? prospectList : allProjects.filter((p) => p.group_type === 'prospect');
+
+  const currentActive = safeActiveList[activeIdx % Math.max(safeActiveList.length, 1)] || allProjects[0];
+  const nextActive = safeActiveList[(activeIdx + 1) % Math.max(safeActiveList.length, 1)] || currentActive;
+
+  const currentProspect = safeProspectList[prospectIdx % Math.max(safeProspectList.length, 1)] || allProjects[0];
+  const nextProspect = safeProspectList[(prospectIdx + 1) % Math.max(safeProspectList.length, 1)] || currentProspect;
+
+  const summaryMetrics = Array.isArray(header.summary_metrics) && header.summary_metrics.length > 0
+    ? header.summary_metrics
+    : [
+        { value: '100%', label: 'On-Time Product Delivery', color: '#ea580c', icon: 'TrendingUp' },
+        { value: '99.99%', label: 'Enterprise Cloud Reliability', color: '#2563eb', icon: 'ShieldCheck' },
+        { value: '40M+', label: 'Global API Invocations', color: '#10b981', icon: 'Globe' }
+      ];
 
   return (
     <section
@@ -111,13 +80,13 @@ export const Projects = () => {
         {/* Section Header */}
         <div className="section-header" style={{ marginBottom: '50px' }}>
           <div className="section-tag" style={{ background: 'rgba(234, 88, 12, 0.08)', color: '#ea580c', borderColor: 'rgba(234, 88, 12, 0.25)' }}>
-            <Users size={14} color="#ea580c" /> Client Portfolio & Relationships
+            <Users size={14} color="#ea580c" /> {header.tag || 'Client Portfolio & Relationships'}
           </div>
           <h2 className="section-title">
-            Proven Results with <span className="gradient-text">High-Growth Clients</span>
+            {header.title_prefix || 'Proven Results with'} <span className="gradient-text">{header.title_highlight || 'High-Growth Clients'}</span>
           </h2>
           <p className="section-subtitle">
-            From initial CRM onboarding to enterprise deployment &mdash; see how we deliver measurable value to world-class founders.
+            {header.subtitle || 'From initial CRM onboarding to enterprise deployment — see how we deliver measurable value to world-class founders.'}
           </p>
         </div>
 
@@ -197,7 +166,7 @@ export const Projects = () => {
             <div style={{ position: 'relative', minHeight: '190px' }}>
               {/* Background Stacked Card Preview */}
               <div
-                onClick={() => setActiveIdx((prev) => (prev + 1) % clientsData.active.length)}
+                onClick={() => setActiveIdx((prev) => (prev + 1) % Math.max(safeActiveList.length, 1))}
                 style={{
                   position: 'absolute',
                   top: '40px',
@@ -228,22 +197,22 @@ export const Projects = () => {
                     flexShrink: 0
                   }}
                 >
-                  <img src={nextActive.avatar} alt={nextActive.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <img src={resolveMediaUrl(nextActive?.avatar)} alt={nextActive?.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
                 <div>
-                  <span style={{ fontSize: '0.8rem', color: '#94a3b8', fontFamily: 'var(--font-mono)' }}>{nextActive.url}</span>
+                  <span style={{ fontSize: '0.8rem', color: '#94a3b8', fontFamily: 'var(--font-mono)' }}>{nextActive?.url}</span>
                 </div>
               </div>
 
               {/* Foreground Active Profile Card */}
               <AnimatePresence mode="wait">
                 <motion.div
-                  key={currentActive.id}
+                  key={currentActive?.id}
                   initial={{ opacity: 0, y: 15, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -15, scale: 0.98 }}
                   transition={{ duration: 0.3 }}
-                  onClick={() => setActiveIdx((prev) => (prev + 1) % clientsData.active.length)}
+                  onClick={() => setActiveIdx((prev) => (prev + 1) % Math.max(safeActiveList.length, 1))}
                   style={{
                     position: 'relative',
                     zIndex: 5,
@@ -269,29 +238,43 @@ export const Projects = () => {
                         flexShrink: 0
                       }}
                     >
-                      <img src={currentActive.avatar} alt={currentActive.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <img src={resolveMediaUrl(currentActive?.avatar)} alt={currentActive?.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     </div>
                     <div style={{ flex: 1 }}>
                       <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '2px', letterSpacing: '-0.02em' }}>
-                        {currentActive.name}
+                        {currentActive?.name}
                       </h3>
                       <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', fontWeight: 500, marginBottom: '6px' }}>
-                        {currentActive.role}
+                        {currentActive?.role}
                       </p>
                       <span style={{ fontSize: '0.8rem', color: '#94a3b8', fontFamily: 'var(--font-mono)' }}>
-                        {currentActive.url}
+                        {currentActive?.url}
                       </span>
                     </div>
                   </div>
 
                   {/* Impact Tag Strip */}
-                  <div style={{ borderTop: '1px solid rgba(241, 245, 249, 1)', paddingTop: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div style={{ borderTop: '1px solid rgba(241, 245, 249, 1)', paddingTop: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
                     <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#ea580c', background: 'rgba(234, 88, 12, 0.08)', padding: '3px 8px', borderRadius: '6px' }}>
-                      {currentActive.projectTitle}
+                      {currentActive?.project_title || currentActive?.projectTitle}
                     </span>
-                    <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#10b981', display: 'flex', alignItems: 'center', gap: '3px' }}>
-                      <Zap size={12} /> {currentActive.metrics}
-                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      {currentActive?.video_url && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setVideoModal({ url: currentActive.video_url, title: currentActive.project_title || currentActive.name, poster: currentActive.image_url });
+                          }}
+                          style={{ fontSize: '0.72rem', fontWeight: 700, color: '#2563eb', background: 'rgba(37, 99, 235, 0.1)', padding: '3px 8px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                        >
+                          <Play size={11} /> Demo
+                        </button>
+                      )}
+                      <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#10b981', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                        <Zap size={12} /> {currentActive?.metrics}
+                      </span>
+                    </div>
                   </div>
                 </motion.div>
               </AnimatePresence>
@@ -379,7 +362,7 @@ export const Projects = () => {
             <div style={{ position: 'relative', minHeight: '190px' }}>
               {/* Background Stacked Card Preview */}
               <div
-                onClick={() => setProspectIdx((prev) => (prev + 1) % clientsData.prospects.length)}
+                onClick={() => setProspectIdx((prev) => (prev + 1) % Math.max(safeProspectList.length, 1))}
                 style={{
                   position: 'absolute',
                   top: '40px',
@@ -410,22 +393,22 @@ export const Projects = () => {
                     flexShrink: 0
                   }}
                 >
-                  <img src={nextProspect.avatar} alt={nextProspect.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <img src={resolveMediaUrl(nextProspect?.avatar)} alt={nextProspect?.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
                 <div>
-                  <span style={{ fontSize: '0.8rem', color: '#94a3b8', fontFamily: 'var(--font-mono)' }}>{nextProspect.url}</span>
+                  <span style={{ fontSize: '0.8rem', color: '#94a3b8', fontFamily: 'var(--font-mono)' }}>{nextProspect?.url}</span>
                 </div>
               </div>
 
               {/* Foreground Active Prospect Card */}
               <AnimatePresence mode="wait">
                 <motion.div
-                  key={currentProspect.id}
+                  key={currentProspect?.id}
                   initial={{ opacity: 0, y: 15, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -15, scale: 0.98 }}
                   transition={{ duration: 0.3 }}
-                  onClick={() => setProspectIdx((prev) => (prev + 1) % clientsData.prospects.length)}
+                  onClick={() => setProspectIdx((prev) => (prev + 1) % Math.max(safeProspectList.length, 1))}
                   style={{
                     position: 'relative',
                     zIndex: 5,
@@ -451,29 +434,43 @@ export const Projects = () => {
                         flexShrink: 0
                       }}
                     >
-                      <img src={currentProspect.avatar} alt={currentProspect.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <img src={resolveMediaUrl(currentProspect?.avatar)} alt={currentProspect?.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     </div>
                     <div style={{ flex: 1 }}>
                       <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '2px', letterSpacing: '-0.02em' }}>
-                        {currentProspect.name}
+                        {currentProspect?.name}
                       </h3>
                       <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', fontWeight: 500, marginBottom: '6px' }}>
-                        {currentProspect.role}
+                        {currentProspect?.role}
                       </p>
                       <span style={{ fontSize: '0.8rem', color: '#94a3b8', fontFamily: 'var(--font-mono)' }}>
-                        {currentProspect.url}
+                        {currentProspect?.url}
                       </span>
                     </div>
                   </div>
 
                   {/* Impact Tag Strip */}
-                  <div style={{ borderTop: '1px solid rgba(241, 245, 249, 1)', paddingTop: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div style={{ borderTop: '1px solid rgba(241, 245, 249, 1)', paddingTop: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
                     <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#2563eb', background: 'rgba(37, 99, 235, 0.08)', padding: '3px 8px', borderRadius: '6px' }}>
-                      {currentProspect.projectTitle}
+                      {currentProspect?.project_title || currentProspect?.projectTitle}
                     </span>
-                    <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#10b981', display: 'flex', alignItems: 'center', gap: '3px' }}>
-                      <Zap size={12} /> {currentProspect.metrics}
-                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      {currentProspect?.video_url && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setVideoModal({ url: currentProspect.video_url, title: currentProspect.project_title || currentProspect.name, poster: currentProspect.image_url });
+                          }}
+                          style={{ fontSize: '0.72rem', fontWeight: 700, color: '#2563eb', background: 'rgba(37, 99, 235, 0.1)', padding: '3px 8px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                        >
+                          <Play size={11} /> Demo
+                        </button>
+                      )}
+                      <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#10b981', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                        <Zap size={12} /> {currentProspect?.metrics}
+                      </span>
+                    </div>
                   </div>
                 </motion.div>
               </AnimatePresence>
@@ -491,71 +488,43 @@ export const Projects = () => {
             marginTop: '60px'
           }}
         >
-          <div
-            className="glass-widget"
-            style={{
-              padding: '20px 24px',
-              background: '#ffffff',
-              borderRadius: '20px',
-              border: '1px solid rgba(226, 232, 240, 0.8)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '16px'
-            }}
-          >
-            <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(234, 88, 12, 0.1)', color: '#ea580c', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <TrendingUp size={22} />
-            </div>
-            <div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 900, color: 'var(--text-primary)' }}>100%</div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>On-Time Product Delivery</div>
-            </div>
-          </div>
-
-          <div
-            className="glass-widget"
-            style={{
-              padding: '20px 24px',
-              background: '#ffffff',
-              borderRadius: '20px',
-              border: '1px solid rgba(226, 232, 240, 0.8)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '16px'
-            }}
-          >
-            <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(37, 99, 235, 0.1)', color: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <ShieldCheck size={22} />
-            </div>
-            <div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 900, color: 'var(--text-primary)' }}>99.99%</div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Enterprise Cloud Reliability</div>
-            </div>
-          </div>
-
-          <div
-            className="glass-widget"
-            style={{
-              padding: '20px 24px',
-              background: '#ffffff',
-              borderRadius: '20px',
-              border: '1px solid rgba(226, 232, 240, 0.8)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '16px'
-            }}
-          >
-            <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'rgba(16, 185, 129, 0.1)', color: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Globe size={22} />
-            </div>
-            <div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 900, color: 'var(--text-primary)' }}>40M+</div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Global API Invocations</div>
-            </div>
-          </div>
+          {summaryMetrics.map((metric, mIdx) => {
+            const IconComp = getIconComponent(metric.icon, TrendingUp);
+            return (
+              <div
+                key={mIdx}
+                className="glass-widget"
+                style={{
+                  padding: '20px 24px',
+                  background: '#ffffff',
+                  borderRadius: '20px',
+                  border: '1px solid rgba(226, 232, 240, 0.8)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '16px'
+                }}
+              >
+                <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: `${metric.color || '#2563eb'}18`, color: metric.color || '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <IconComp size={22} />
+                </div>
+                <div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 900, color: 'var(--text-primary)' }}>{metric.value}</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{metric.label}</div>
+                </div>
+              </div>
+            );
+          })}
         </div>
 
       </div>
+
+      <VideoShowcaseModal
+        isOpen={Boolean(videoModal)}
+        onClose={() => setVideoModal(null)}
+        videoUrl={videoModal?.url}
+        title={videoModal?.title}
+        posterUrl={videoModal?.poster}
+      />
     </section>
   );
 };

@@ -2,8 +2,11 @@ import { useState } from 'react';
 import { submitContactForm } from '../services/contactService';
 import confetti from 'canvas-confetti';
 import { Send, CheckCircle, AlertCircle, Loader2, Mail, Phone, MapPin } from 'lucide-react';
+import { useSiteContent } from '../context/SiteContentContext';
 
 export const Contact = () => {
+  const { getSection } = useSiteContent();
+  const contact = getSection('contact');
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -75,13 +78,13 @@ export const Contact = () => {
       <div className="container" style={{ position: 'relative', zIndex: 2 }}>
         <div className="section-header">
           <div className="section-tag">
-            <Mail size={14} color="var(--accent-mint)" /> Start A Conversation
+            <Mail size={14} color="var(--accent-mint)" /> {contact.tag || 'Start A Conversation'}
           </div>
           <h2 className="section-title">
-            Let&apos;s Discuss Your <span className="gradient-text">Project Scope</span>
+            {contact.title_prefix || "Let's Discuss Your"} <span className="gradient-text">{contact.title_highlight || 'Project Scope'}</span>
           </h2>
           <p className="section-subtitle">
-            Fill out the form below or reach out directly to our engineering lead for project estimates and architecture advice.
+            {contact.subtitle || 'Fill out the form below or reach out directly to our engineering lead for project estimates and architecture advice.'}
           </p>
         </div>
 
@@ -90,10 +93,10 @@ export const Contact = () => {
           {/* Left Column: Direct Contact Info & Perks */}
           <div className="glass-card" style={{ padding: '40px', background: '#ffffff', border: '1px solid var(--glass-border)', boxShadow: 'var(--shadow-md)' }}>
             <h3 style={{ fontSize: '1.75rem', color: 'var(--text-primary)', marginBottom: '24px' }}>
-              Direct Engineering Contact
+              {contact.card_title || 'Direct Engineering Contact'}
             </h3>
             <p style={{ color: 'var(--text-secondary)', marginBottom: '36px', lineHeight: 1.6 }}>
-              Our senior tech architects personally review every project proposal within 24 hours. No sales spam—just clear technical feedback and milestone estimates.
+              {contact.card_description || 'Our senior tech architects personally review every project proposal within 24 hours. No sales spam—just clear technical feedback and milestone estimates.'}
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -103,7 +106,7 @@ export const Contact = () => {
                 </div>
                 <div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Email Proposal</div>
-                  <div style={{ fontSize: '1rem', color: 'var(--text-primary)', fontWeight: 600 }}>arch.it@archenterprises.co.in</div>
+                  <div style={{ fontSize: '1rem', color: 'var(--text-primary)', fontWeight: 600 }}>{contact.email || 'arch.it@archenterprises.co.in'}</div>
                 </div>
               </div>
 
@@ -113,7 +116,7 @@ export const Contact = () => {
                 </div>
                 <div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Direct Line</div>
-                  <div style={{ fontSize: '1rem', color: 'var(--text-primary)', fontWeight: 600 }}>+91 8390704453</div>
+                  <div style={{ fontSize: '1rem', color: 'var(--text-primary)', fontWeight: 600 }}>{contact.phone || '+91 8390704453'}</div>
                 </div>
               </div>
 
@@ -123,8 +126,7 @@ export const Contact = () => {
                 </div>
                 <div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Location</div>
-                  <div style={{ fontSize: '1rem', color: 'var(--text-primary)', fontWeight: 600 }}>Khutwadnagar, Nashik, Maharashtra
-                    India - 422 008.</div>
+                  <div style={{ fontSize: '1rem', color: 'var(--text-primary)', fontWeight: 600 }}>{contact.address || 'Khutwadnagar, Nashik, Maharashtra India - 422 008.'}</div>
                 </div>
               </div>
             </div>
@@ -353,7 +355,7 @@ export const Contact = () => {
                   </>
                 ) : (
                   <>
-                    Submit Project Inquiry <Send size={18} />
+                    {contact.submit_button_text || 'Submit Project Inquiry'} <Send size={18} />
                   </>
                 )}
               </button>

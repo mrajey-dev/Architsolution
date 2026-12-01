@@ -34,12 +34,54 @@ body {
   body.custom-cursor-active,
   body.custom-cursor-active a,
   body.custom-cursor-active button,
-  body.custom-cursor-active input,
-  body.custom-cursor-active textarea,
   body.custom-cursor-active [role="button"] {
     cursor: none !important;
   }
+
+  /* Always keep native text cursor for inputs and textareas so user sees typing caret */
+  body.custom-cursor-active input,
+  body.custom-cursor-active textarea {
+    cursor: text !important;
+  }
+
+  /* When any modal or popup is open, restore normal native cursor for seamless form interaction */
+  body.modal-open,
+  body.modal-open *,
+  .modal-backdrop,
+  .modal-backdrop *,
+  [role="dialog"],
+  [role="dialog"] *,
+  .biz-popup-backdrop,
+  .biz-popup-backdrop * {
+    cursor: auto !important;
+  }
+
+  body.modal-open a,
+  body.modal-open button,
+  body.modal-open [role="button"],
+  body.modal-open [type="button"],
+  body.modal-open [type="submit"],
+  .modal-backdrop button,
+  .modal-backdrop a,
+  [role="dialog"] button,
+  [role="dialog"] a,
+  .biz-popup-backdrop button,
+  .biz-popup-backdrop a {
+    cursor: pointer !important;
+  }
+
+  body.modal-open input,
+  body.modal-open textarea,
+  .modal-backdrop input,
+  .modal-backdrop textarea,
+  [role="dialog"] input,
+  [role="dialog"] textarea,
+  .biz-popup-backdrop input,
+  .biz-popup-backdrop textarea {
+    cursor: text !important;
+  }
 }
+
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
@@ -219,7 +261,7 @@ button {
 .btn-primary:hover {
   background: var(--gradient-primary-hover);
   transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 12px 30px rgba(236, 72, 153, 0.45);
+  box-shadow: 0 12px 30px rgba(3, 161, 161, 0.45);
 }
 
 .btn-secondary {

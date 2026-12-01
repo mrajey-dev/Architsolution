@@ -1,17 +1,28 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
-
-const NAV_LINKS = [
-  { name: 'Home', href: '/#home', path: '/' },
-  { name: '13 Systems', href: '/ecommerce', path: '/ecommerce', badge: 'NEW' },
-  { name: 'Services', href: '/#services', sectionId: 'services' },
-  { name: 'Portfolio', href: '/#projects', sectionId: 'projects' },
-  { name: 'Why Us', href: '/#why-us', sectionId: 'why-us' },
-  { name: 'Contact', href: '/#contact', sectionId: 'contact' }
-];
+import { useSiteContent } from '../context/SiteContentContext';
+import { resolveMediaUrl } from '../services/apiConfig';
 
 export const Navbar = () => {
+  const { getSection } = useSiteContent();
+  const branding = getSection('branding');
+
+  const NAV_LINKS = [
+    { name: 'Home', href: '/#home', path: '/' },
+    { name: 'Vision', href: '/#vision-mission', sectionId: 'vision-mission' },
+    {
+      name: branding.systems_nav_label || '13 Systems',
+      href: '/ecommerce',
+      path: '/ecommerce',
+      badge: branding.systems_badge_text || 'NEW'
+    },
+    { name: 'Services', href: '/#services', sectionId: 'services' },
+    { name: 'Portfolio', href: '/#projects', sectionId: 'projects' },
+    { name: 'Why Us', href: '/#why-us', sectionId: 'why-us' },
+    { name: 'Contact', href: '/#contact', sectionId: 'contact' }
+  ];
+
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -135,11 +146,11 @@ export const Navbar = () => {
               border: '1px solid rgba(226, 232, 240, 0.8)'
             }}
           >
-            <img src="/logo.png" alt="Arch IT Solution Logo" style={{ height: '32px', objectFit: 'contain' }} />
+            <img src={resolveMediaUrl(branding.logo_url || '/logo.png')} alt={`${branding.full_name || 'Arch IT Solution'} Logo`} style={{ height: '32px', objectFit: 'contain' }} />
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <span style={{ fontSize: '1.15rem', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
-              ARCH <span style={{ color: 'var(--accent-pink)' }}>IT</span>
+              {branding.brand_prefix || 'ARCH'} <span style={{ color: 'var(--accent-pink)' }}>{branding.brand_highlight || 'IT'}</span>
             </span>
             <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--accent-pink)', boxShadow: '0 0 6px rgba(236, 72, 153, 0.5)' }} />
           </div>
@@ -209,7 +220,7 @@ export const Navbar = () => {
             className="btn btn-primary"
             style={{ padding: '8px 20px', fontSize: '0.85rem', borderRadius: 'var(--radius-full)' }}
           >
-            Get Started <ArrowUpRight size={15} />
+            {branding.cta_button_text || 'Get Started'} <ArrowUpRight size={15} />
           </a>
         </div>
 

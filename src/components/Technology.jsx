@@ -1,55 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Layout, Server, Database, Cloud, Check } from 'lucide-react';
+import { Layout, Server, Check } from 'lucide-react';
+import { useSiteContent } from '../context/SiteContentContext';
+import { getIconComponent } from '../utils/iconMap';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const techNodes = [
-  {
-    id: 'client',
-    step: '01',
-    name: 'Client Applications',
-    subtitle: 'React & Mobile Frontend',
-    description: 'High-performance React web interfaces and React Native mobile apps.',
-    techs: ['React', 'Next.js', 'React Native', 'TypeScript'],
-    icon: Layout
-  },
-  {
-    id: 'api',
-    step: '02',
-    name: 'API Microservices',
-    subtitle: 'Node.js & Python Services',
-    description: 'Fast REST and GraphQL APIs handling business logic and secure authentication.',
-    techs: ['Node.js', 'Express', 'Python', 'GraphQL'],
-    icon: Server
-  },
-  {
-    id: 'database',
-    step: '03',
-    name: 'Database Architecture',
-    subtitle: 'PostgreSQL & Redis Cache',
-    description: 'Relational data schemas, indexing, and high-speed in-memory caching.',
-    techs: ['PostgreSQL', 'Redis', 'MongoDB'],
-    icon: Database
-  },
-  {
-    id: 'cloud',
-    step: '04',
-    name: 'Cloud & Hosting',
-    subtitle: 'AWS & Docker Hosting',
-    description: 'Containerized deployment pipelines with automated SSL and 99.9% uptime.',
-    techs: ['AWS', 'Docker', 'Kubernetes', 'Vercel'],
-    icon: Cloud
-  }
-];
-
 export const Technology = () => {
+  const { content, getSection } = useSiteContent();
+  const header = getSection('technology_header');
+  const techNodes = (content.technologies || []).map((node) => ({
+    ...node,
+    techs: Array.isArray(node.techs) ? node.techs : [],
+    icon: getIconComponent(node.icon_name || node.icon, Layout)
+  }));
+
   const sectionRef = useRef(null);
   const [activeStepIndex, setActiveStepIndex] = useState(0);
-  const [selectedNode, setSelectedNode] = useState(techNodes[0]);
+  const selectedNode = techNodes[activeStepIndex] || techNodes[0] || {
+    step: '01',
+    name: '',
+    subtitle: '',
+    description: '',
+    techs: []
+  };
 
   useEffect(() => {
+    if (techNodes.length === 0) return;
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: sectionRef.current,
@@ -62,13 +40,12 @@ export const Technology = () => {
             techNodes.length - 1
           );
           setActiveStepIndex(step);
-          setSelectedNode(techNodes[step]);
         }
       });
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [techNodes.length]);
 
   return (
     <section id="technology" ref={sectionRef} style={{ padding: '100px 0', background: 'var(--bg-secondary)', position: 'relative' }}>
@@ -77,13 +54,13 @@ export const Technology = () => {
       <div className="container" style={{ position: 'relative', zIndex: 2 }}>
         <div className="section-header">
           <div className="section-tag">
-            <Server size={14} color="var(--accent-mint)" /> Clean Architecture
+            <Server size={14} color="var(--accent-mint)" /> {header.tag || 'Clean Architecture'}
           </div>
           <h2 className="section-title">
-            Our Core <span className="gradient-text">Technology Stack</span>
+            {header.title_prefix || 'Our Core'} <span className="gradient-text">{header.title_highlight || 'Technology Stack'}</span>
           </h2>
           <p className="section-subtitle">
-            A battle-tested tech pipeline built for security, speed, and easy scalability.
+            {header.subtitle || 'A battle-tested tech pipeline built for security, speed, and easy scalability.'}
           </p>
         </div>
 
@@ -98,10 +75,9 @@ export const Technology = () => {
 
               return (
                 <div
-                  key={node.id}
+                  key={node.id || index}
                   onClick={() => {
                     setActiveStepIndex(index);
-                    setSelectedNode(node);
                   }}
                   className="glass-card interactive-card"
                   style={{
@@ -172,7 +148,7 @@ export const Technology = () => {
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
                 <span className="section-tag" style={{ margin: 0 }}>
-                  STEP {selectedNode.step} OF 04
+                  STEP {selectedNode.step} OF {String(techNodes.length).padStart(2, '0')}
                 </span>
                 <span style={{ fontSize: '0.8rem', fontFamily: 'var(--font-mono)', color: 'var(--accent-mint)', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
                   <Check size={14} /> ACTIVE NODE

@@ -1,47 +1,47 @@
-import { useState, useEffect } from 'react';
-import { ecommerceSystemsData, systemCategories } from '../data/ecommerceSystems';
+import { useState, useEffect, useMemo } from 'react';
 import {
-  ShoppingBag,
-  Layers,
-  Users,
-  Sliders,
-  UserCheck,
-  CreditCard,
-  Package,
-  Smartphone,
   Globe,
-  Code,
-  Activity,
-  HardHat,
-  GraduationCap,
   Search,
   ArrowRight,
   CheckCircle2,
   Sparkles,
   X,
   Send,
-  Loader2
+  Loader2,
+  Play
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { submitContactForm } from '../services/contactService';
-
-const iconMap = {
-  ShoppingBag,
-  Layers,
-  Users,
-  Sliders,
-  UserCheck,
-  CreditCard,
-  Package,
-  Smartphone,
-  Globe,
-  Code,
-  Activity,
-  HardHat,
-  GraduationCap
-};
+import { useSiteContent } from '../context/SiteContentContext';
+import { getIconComponent } from '../utils/iconMap';
+import { resolveMediaUrl } from '../services/apiConfig';
+import { VideoShowcaseModal } from '../components/VideoShowcaseModal';
 
 export const EcommercePage = () => {
+  const { content, getSection } = useSiteContent();
+  const pageHeader = getSection('ecommerce_page');
+  const [promoVideoOpen, setPromoVideoOpen] = useState(false);
+  const [systemVideoModal, setSystemVideoModal] = useState(null);
+
+  const normalizedSystems = useMemo(
+    () =>
+      (content.ecommerceSystems || []).map((sys) => ({
+        ...sys,
+        icon: sys.icon_name || sys.icon || 'Globe',
+        shortDesc: sys.short_desc || sys.shortDesc || '',
+        fullDesc: sys.full_desc || sys.fullDesc || '',
+        features: Array.isArray(sys.features) ? sys.features : [],
+        techStack: Array.isArray(sys.tech_stack) ? sys.tech_stack : Array.isArray(sys.techStack) ? sys.techStack : [],
+        idealFor: sys.ideal_for || sys.idealFor || ''
+      })),
+    [content.ecommerceSystems]
+  );
+
+  const systemCategories = useMemo(() => {
+    const cats = Array.from(new Set(normalizedSystems.map((s) => s.category).filter(Boolean)));
+    return ['All Systems', ...cats];
+  }, [normalizedSystems]);
+
   const [selectedCategory, setSelectedCategory] = useState('All Systems');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSystemModal, setSelectedSystemModal] = useState(null);
@@ -65,7 +65,7 @@ export const EcommercePage = () => {
   }, []);
 
   // Filtered Systems Logic
-  const filteredSystems = ecommerceSystemsData.filter((sys) => {
+  const filteredSystems = normalizedSystems.filter((sys) => {
     const matchesCategory = selectedCategory === 'All Systems' || sys.category === selectedCategory;
     const matchesSearch =
       sys.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -95,7 +95,7 @@ export const EcommercePage = () => {
     setStatus({ loading: true, success: false, error: null, responseMsg: '', referenceId: '' });
 
     try {
-      const response = await submitContactForm(formData);
+      const response = await submitContactForm(formData, 'ecommerce_modal');
       confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
       setStatus({
         loading: false,
@@ -125,16 +125,29 @@ export const EcommercePage = () => {
 
         <div className="container" style={{ position: 'relative', zIndex: 2 }}>
           <div className="section-tag" style={{ marginBottom: '20px', background: 'rgba(13, 148, 136, 0.08)', border: '1px solid rgba(13, 148, 136, 0.25)', boxShadow: '0 2px 10px rgba(13, 148, 136, 0.08)' }}>
-            <Sparkles size={14} color="var(--accent-mint)" className="animate-spin-slow" /> ✨ 13 Enterprise Solutions
+            <Sparkles size={14} color="var(--accent-mint)" className="animate-spin-slow" /> {pageHeader.tag || `✨ ${normalizedSystems.length} Enterprise Solutions`}
           </div>
 
           <h1 style={{ fontSize: 'clamp(2.4rem, 4.5vw, 3.8rem)', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '20px', lineHeight: 1.15 }}>
-            E-Commerce & Specialized <span className="gradient-text">Software Systems</span>
+            {pageHeader.title_prefix || 'E-Commerce & Specialized'} <span className="gradient-text">{pageHeader.title_highlight || 'Software Systems'}</span>
           </h1>
 
-          <p style={{ fontSize: '1.15rem', color: 'var(--text-secondary)', maxWidth: '780px', margin: '0 auto 36px auto', lineHeight: 1.6 }}>
-            Explore our battle-tested collection of 13 custom software products—ranging from high-scale E-Commerce Storefronts and Enterprise ERPs to Gym, School, and Construction Management systems.
+          <p style={{ fontSize: '1.15rem', color: 'var(--text-secondary)', maxWidth: '780px', margin: '0 auto 30px auto', lineHeight: 1.6 }}>
+            {pageHeader.subtitle || 'Explore our battle-tested collection of custom software products—ranging from high-scale E-Commerce Storefronts and Enterprise ERPs to Gym, School, and Construction Management systems.'}
           </p>
+
+          {pageHeader.promo_video_url && (
+            <div style={{ marginBottom: '28px' }}>
+              <button
+                type="button"
+                onClick={() => setPromoVideoOpen(true)}
+                className="btn btn-primary"
+                style={{ padding: '10px 22px', fontSize: '0.9rem' }}
+              >
+                <Play size={16} fill="#ffffff" /> {pageHeader.promo_video_title || 'Watch Systems Walkthrough'}
+              </button>
+            </div>
+          )}
 
           {/* Search Input Bar */}
           <div
@@ -226,7 +239,7 @@ export const EcommercePage = () => {
         ) : (
           <div className="grid-3" style={{ gap: '32px' }}>
             {filteredSystems.map((sys) => {
-              const IconComp = iconMap[sys.icon] || Globe;
+              const IconComp = getIconComponent(sys.icon, Globe);
 
               return (
                 <div
@@ -417,9 +430,32 @@ export const EcommercePage = () => {
               {selectedSystemModal.title}
             </h2>
 
+            {selectedSystemModal.image_url && (
+              <div style={{ marginBottom: '20px', borderRadius: '14px', overflow: 'hidden', maxHeight: '260px', border: '1px solid rgba(226, 232, 240, 0.9)' }}>
+                <img
+                  src={resolveMediaUrl(selectedSystemModal.image_url)}
+                  alt={selectedSystemModal.title}
+                  style={{ width: '100%', height: '240px', objectFit: 'cover' }}
+                />
+              </div>
+            )}
+
             <p style={{ fontSize: '1.05rem', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '28px' }}>
               {selectedSystemModal.fullDesc}
             </p>
+
+            {selectedSystemModal.video_url && (
+              <div style={{ marginBottom: '24px' }}>
+                <button
+                  type="button"
+                  onClick={() => setSystemVideoModal({ url: selectedSystemModal.video_url, title: selectedSystemModal.title, poster: selectedSystemModal.image_url })}
+                  className="btn btn-secondary"
+                  style={{ padding: '10px 18px', fontSize: '0.875rem' }}
+                >
+                  <Play size={15} /> Watch System Video Demo
+                </button>
+              </div>
+            )}
 
             <h3 style={{ fontSize: '1.1rem', color: 'var(--accent-mint)', marginBottom: '14px', fontFamily: 'var(--font-mono)' }}>
               Complete Feature Specification:
@@ -600,6 +636,21 @@ export const EcommercePage = () => {
           </div>
         </div>
       )}
+
+      <VideoShowcaseModal
+        isOpen={promoVideoOpen}
+        onClose={() => setPromoVideoOpen(false)}
+        videoUrl={pageHeader.promo_video_url}
+        title={pageHeader.promo_video_title || 'Enterprise Systems Walkthrough'}
+      />
+
+      <VideoShowcaseModal
+        isOpen={Boolean(systemVideoModal)}
+        onClose={() => setSystemVideoModal(null)}
+        videoUrl={systemVideoModal?.url}
+        title={systemVideoModal?.title}
+        posterUrl={systemVideoModal?.poster}
+      />
     </div>
   );
 };

@@ -24,6 +24,7 @@ class BusinessLead extends Model
         'features',
         'project_details',
         'status',
+        'admin_notes',
         'ip_address'
     ];
 

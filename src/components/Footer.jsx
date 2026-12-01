@@ -1,7 +1,13 @@
 import { Link } from 'react-router-dom';
 import { ArrowUp, Globe, Mail, Share2 } from 'lucide-react';
+import { useSiteContent } from '../context/SiteContentContext';
+import { resolveMediaUrl } from '../services/apiConfig';
 
 export const Footer = () => {
+  const { getSection } = useSiteContent();
+  const footer = getSection('footer');
+  const branding = getSection('branding');
+
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
@@ -30,15 +36,15 @@ export const Footer = () => {
                   border: '1px solid rgba(203, 213, 225, 0.8)'
                 }}
               >
-                <img src="/logo.png" alt="Arch IT Solution Logo" style={{ height: '34px', objectFit: 'contain' }} />
+                <img src={resolveMediaUrl(branding.logo_url || '/logo.png')} alt={`${branding.full_name || 'Arch IT Solution'} Logo`} style={{ height: '34px', objectFit: 'contain' }} />
               </div>
               <span style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-                ARCH <span style={{ color: 'var(--accent-mint)' }}>IT</span>
+                {branding.brand_prefix || 'ARCH'} <span style={{ color: 'var(--accent-mint)' }}>{branding.brand_highlight || 'IT'}</span>
               </span>
             </Link>
 
             <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '24px' }}>
-              Building modern digital experiences, enterprise software, and scalable tech systems for ambitious businesses worldwide.
+              {footer.description || 'Building modern digital experiences, enterprise software, and scalable tech systems for ambitious businesses worldwide.'}
             </p>
 
             {/* Operational System Badge */}
@@ -59,7 +65,7 @@ export const Footer = () => {
               }}
             >
               <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--accent-mint)', boxShadow: '0 0 6px rgba(13, 148, 136, 0.5)' }} />
-              All Systems Operational ✨
+              {footer.status_badge || 'All Systems Operational ✨'}
             </div>
           </div>
 
@@ -77,13 +83,21 @@ export const Footer = () => {
                   🛍️ E-Commerce & Systems Page
                 </Link>
               </li>
-              {['About', 'Services', 'Solutions', 'Why Us', 'Projects', 'Contact'].map((item) => (
-                <li key={item}>
+              {[
+                { label: 'About', href: '/#about' },
+                { label: 'Vision & Mission', href: '/#vision-mission' },
+                { label: 'Services', href: '/#services' },
+                { label: 'Solutions', href: '/#solutions' },
+                { label: 'Why Us', href: '/#why-us' },
+                { label: 'Projects', href: '/#projects' },
+                { label: 'Contact', href: '/#contact' }
+              ].map((item) => (
+                <li key={item.label}>
                   <a
-                    href={`/#${item.toLowerCase().replace(' ', '-')}`}
+                    href={item.href}
                     style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', transition: 'color 0.2s ease' }}
                   >
-                    {item}
+                    {item.label}
                   </a>
                 </li>
               ))}
@@ -112,13 +126,13 @@ export const Footer = () => {
                 Connect
               </h4>
               <div style={{ display: 'flex', gap: '12px', marginBottom: '24px' }}>
-                <a href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub" style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#f8fafc', border: '1px solid rgba(203, 213, 225, 0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)' }}>
+                <a href={footer.github_url || 'https://github.com'} target="_blank" rel="noopener noreferrer" aria-label="GitHub" style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#f8fafc', border: '1px solid rgba(203, 213, 225, 0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)' }}>
                   <Globe size={18} />
                 </a>
-                <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#f8fafc', border: '1px solid rgba(203, 213, 225, 0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)' }}>
+                <a href={footer.linkedin_url || 'https://linkedin.com'} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#f8fafc', border: '1px solid rgba(203, 213, 225, 0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)' }}>
                   <Share2 size={18} />
                 </a>
-                <a href="mailto:arch.it@archenterprises.co.in" aria-label="Email" style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#f8fafc', border: '1px solid rgba(203, 213, 225, 0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)' }}>
+                <a href={`mailto:${footer.email || 'arch.it@archenterprises.co.in'}`} aria-label="Email" style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#f8fafc', border: '1px solid rgba(203, 213, 225, 0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)' }}>
                   <Mail size={18} />
                 </a>
               </div>
@@ -138,13 +152,14 @@ export const Footer = () => {
         {/* Bottom Credits & Copyright */}
         <div style={{ paddingTop: '32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
           <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            © {new Date().getFullYear()} Arch IT Solution. All rights reserved. Built with modern React.js architecture.
+            © {new Date().getFullYear()} {footer.copyright_text || 'Arch IT Solution. All rights reserved. Built with modern React.js architecture.'}
           </div>
 
           <div style={{ display: 'flex', gap: '24px', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
             <Link to="/" style={{ color: 'var(--text-secondary)' }}>Home</Link>
             <Link to="/ecommerce" style={{ color: 'var(--accent-mint)' }}>E-Commerce Page</Link>
             <a href="/#contact" style={{ color: 'var(--text-secondary)' }}>Contact Support</a>
+            <Link to="/admin" style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Admin Panel</Link>
           </div>
         </div>
       </div>
